@@ -63,7 +63,7 @@ Recommended Vercel settings:
 - Build Command: `npm run build`
 - Output Directory: `dist`
 
-Client-side routing is handled by [vercel.json](/Users/olideacon/code/landing-brief/vercel.json), which rewrites all routes to `index.html`.
+Client-side routing is handled by [vercel.json](./vercel.json), which rewrites all routes to `index.html`.
 
 The Vercel config also applies response headers for CSP, anti-framing, referrer policy, MIME sniffing protection, and a restrictive permissions policy. These protections are intended to be enforced at the HTTP layer rather than through HTML meta tags.
 
