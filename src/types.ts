@@ -12,9 +12,13 @@ export type EntryRequirements = {
   importantNotes: string[];
 };
 
-export type EmergencyNumbers = {
+export type EmergencyContact = {
   label: string;
   number: string;
+};
+
+export type EmergencyNumbers = EmergencyContact & {
+  additionalContacts?: EmergencyContact[];
   notes: string[];
 };
 

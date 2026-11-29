@@ -1,4 +1,4 @@
-import type { CountryBrief, CountrySummary } from "../../types";
+import type { CountryBrief, CountrySummary, EmergencyNumbers } from "../../types";
 
 const COUNTRY_INDEX_URL = "/data/countries/index.json";
 const COUNTRY_INDEX_CACHE_KEY = "landingbrief.country-index";
@@ -43,7 +43,25 @@ function ensureArray<T>(value: T[] | undefined | null) {
   return Array.isArray(value) ? value : [];
 }
 
-function normalizeCountryBrief(brief: CountryBrief): CountryBrief {
+// Source: https://www.gov.sg/contact-us/#emergency-contacts
+// Protect updated clients even while an old service-worker or offline copy still exists.
+function normalizeEmergencyNumbers(countryCode: string, data?: EmergencyNumbers): EmergencyNumbers {
+  if (countryCode === "sg") {
+    return {
+      label: "Police",
+      number: "999",
+      additionalContacts: [{ label: "Ambulance and fire", number: "995" }],
+      notes: []
+    };
+  }
+  return {
+    label: data?.label ?? "Emergency",
+    number: data?.number ?? "",
+    notes: ensureArray(data?.notes)
+  };
+}
+
+function normalizeCountryBrief(brief: CountryBrief, countryCode: string): CountryBrief {
   return {
     ...brief,
     arrivalEssentials: ensureArray(brief.arrivalEssentials),
@@ -86,11 +104,7 @@ function normalizeCountryBrief(brief: CountryBrief): CountryBrief {
       esimOptions: ensureArray(brief.communications?.esimOptions)
     },
     localTransportApps: ensureArray(brief.localTransportApps),
-    emergencyNumbers: {
-      label: brief.emergencyNumbers?.label ?? "Emergency",
-      number: brief.emergencyNumbers?.number ?? "",
-      notes: ensureArray(brief.emergencyNumbers?.notes)
-    }
+    emergencyNumbers: normalizeEmergencyNumbers(countryCode, brief.emergencyNumbers)
   };
 }
 
@@ -153,7 +167,7 @@ export async function getCountryByCode(countryCode: string): Promise<CachedResul
   );
 
   return {
-    data: normalizeCountryBrief(result.data),
+    data: normalizeCountryBrief(result.data, normalizedCode),
     source: result.source,
     cachedAt: result.cachedAt
   };
