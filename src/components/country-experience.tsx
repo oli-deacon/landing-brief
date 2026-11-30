@@ -16,6 +16,7 @@ import { ArrivalDetails, PracticalFacts } from "./arrival-details";
 import { SectionShell } from "./section-shell";
 import { createArrivalCard, getArrivalCards, saveArrivalCard, type ArrivalCard } from "../lib/arrival-card-storage";
 import { PreflightChecklist, ArrivalMoney, BriefFreshness } from "./travel-preparation";
+import type { EmergencyNumbers } from "../types";
 import { BriefContents } from "./brief-contents";
 
 type CountryExperienceProps = {
@@ -26,6 +27,22 @@ function takeFirstSentence(value: string) {
   const match = value.match(/^[^.?!]+[.?!]/);
 
   return match ? match[0] : value;
+}
+
+function EmergencyContacts({ numbers }: { numbers: EmergencyNumbers }) {
+  return (
+    <div>
+      {[numbers, ...(numbers.additionalContacts ?? [])].map(({ label, number }) => (
+        <div key={label}>
+          <h3 className="section-subtitle">{label}</h3>
+          <p className="brief-emergency-number">{number}</p>
+        </div>
+      ))}
+      {numbers.notes.length ? (
+        <ul className="editorial-list mt-3">{numbers.notes.map(note => <li key={note} className="editorial-list-item text-sm">{note}</li>)}</ul>
+      ) : null}
+    </div>
+  );
 }
 
 export function CountryExperience({ mode }: CountryExperienceProps) {
@@ -184,6 +201,12 @@ export function CountryExperience({ mode }: CountryExperienceProps) {
             </div>
           </div>
         </section>
+
+        {brief.countryCode.toLowerCase() === "sg" ? (
+          <SectionShell id="emergency" title="Emergency contacts" variant="country">
+            <EmergencyContacts numbers={brief.emergencyNumbers} />
+          </SectionShell>
+        ) : null}
 
         <ArrivalDetails guide={brief.arrivalGuide} compact />
         <PracticalFacts facts={brief.quickFacts} />
@@ -361,10 +384,7 @@ export function CountryExperience({ mode }: CountryExperienceProps) {
 
       <SectionShell id="emergency" title="Help & offline notes" variant="country">
         <div className="brief-two-columns brief-help-grid">
-          <div><h3 className="section-subtitle">{brief.emergencyNumbers.label}</h3>
-            <p className="brief-emergency-number">{brief.emergencyNumbers.number}</p>
-            <ul className="editorial-list mt-3">{brief.emergencyNumbers.notes.map(note => <li key={note} className="editorial-list-item text-sm">{note}</li>)}</ul>
-          </div>
+          <EmergencyContacts numbers={brief.emergencyNumbers} />
           <label className="block"><span className="section-subtitle">Your offline notes</span>
             <span className="mt-2 block text-sm text-text-muted">Keep your hotel address, pickup details or a reminder here.</span>
             <textarea value={noteValue} onChange={event => {
