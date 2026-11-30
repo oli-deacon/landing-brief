@@ -27,7 +27,7 @@ const atlasNotes: Record<string, { label: string; note: string; coordinates: str
   hk: { label: "harbour city", note: "vertical streets / salt air", coordinates: "22.3193° N · 114.1694° E" },
   mo: { label: "crossings", note: "old stones / bright rooms", coordinates: "22.1987° N · 113.5439° E" },
   kr: { label: "city at speed", note: "mountain edges / neon", coordinates: "37.5665° N · 126.9780° E" },
-  in: { label: "capital rhythms", note: "monuments / markets / heat", coordinates: "28.6139° N · 77.2090° E" }
+  in: { label: "coastal rhythms", note: "palm shade / tiled roofs / salt air", coordinates: "15.3804° N · 73.8333° E" }
 };
 
 function getAtlasNote(country: CountrySummary) {
@@ -160,7 +160,7 @@ function AtlasArtworkCard({ country, index }: AtlasArtworkCardProps) {
       style={{
         "--atlas-accent": accent,
         "--atlas-tilt": `${index % 2 === 0 ? -1 : 1.1}deg`,
-        "--atlas-arrival-delay": `${180 + index * 110}ms`
+        "--atlas-arrival-delay": `${index * 60}ms`
       } as CSSProperties}
       onPointerMove={handleCardPointerMove}
       onPointerLeave={resetCardTilt}

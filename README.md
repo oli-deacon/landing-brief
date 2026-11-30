@@ -63,7 +63,7 @@ Recommended Vercel settings:
 - Build Command: `npm run build`
 - Output Directory: `dist`
 
-Client-side routing is handled by [vercel.json](/Users/olideacon/code/landing-brief/vercel.json), which rewrites all routes to `index.html`.
+Client-side routing is handled by [vercel.json](./vercel.json), which rewrites all routes to `index.html`.
 
 The Vercel config also applies response headers for CSP, anti-framing, referrer policy, MIME sniffing protection, and a restrictive permissions policy. These protections are intended to be enforced at the HTTP layer rather than through HTML meta tags.
 
@@ -88,3 +88,37 @@ The Vercel config also applies response headers for CSP, anti-framing, referrer 
 
 - Country briefing data is static for now; there is no backend yet.
 - Entry guidance is sample content only and should always be verified against official travel and immigration sources before use.
+
+## Personal arrival cards
+
+Create one arrival card per destination from the full brief or its Arrival view.
+“Use for my arrival” saves a transfer, and up to three phrases can be added from
+its brief. The card keeps accommodation details, an optional local-language
+address, a reminder, and a snapshot of the arrival guidance on the current device.
+Cards appear in Saved and at `/country/:countryCode/arrival-card`.
+
+Pull the perforated ticket stub, press Enter/Space on it, or choose “Show driver”
+to open the large address view. Closing it restores the stub; tearing never
+removes the card. The address is displayed exactly as supplied. “Clear after my
+trip” removes only that card, keeping saved briefs and ordinary notes.
+
+The [React Bits Tear Ticket](https://reactbits.dev/micro/tear-ticket) component
+by David Haz is included under its MIT + Commons Clause license in
+`src/components/tear-ticket/LICENSE.md`. Motion is loaded with the arrival-card
+route. Reduced-motion preferences are respected. Once the app has cached its
+assets, cards and their driver view can be reopened without the server.
+
+Run the arrival-card storage regression tests with `npm test` (Node 22.6+), and
+validate the production bundle with `npm run build`.
+
+### Connecting-flight arrival cards
+
+In the arrival card editor, choose **Connecting to another flight** to save the airport, terminals, flight number, booking, baggage and boarding-pass details. The ticket opens a large transfer view. Switching back to accommodation retains the existing hotel details. Route text and source dates are saved with the card for offline reading.
+
+Verified terminal routing currently covers Singapore Changi (SIN), using the airport's transit and inter-terminal guidance reviewed on 7 October 2026. Other airports provide a confirmation checklist, not assumed routing. Unknown baggage/booking eligibility does not generate an airside route. This feature does not perform live flight lookup or calculate minimum connection times.
+
+### Travel preparation and freshness
+
+Arrival and full briefs include a per-country pre-flight checklist, saved locally under `landingbrief.preflight.v1`. Its four items cover documents, entry forms, connectivity and accommodation. Users can untick items for another trip; checklist progress is independent of arrival cards and saved-brief pins.
+
+The arrival-money panel presents existing card/cash guidance and transfer estimates together. No new price or entry-rule research is implied. The freshness disclosure separates existing review dates from the local stored-copy timestamp and Saved-brief date. External source links require connectivity. Failed cache writes no longer prevent viewing a successfully fetched brief or falsely report that it was stored.
